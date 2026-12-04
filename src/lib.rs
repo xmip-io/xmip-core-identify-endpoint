@@ -9,7 +9,7 @@
 //! who is there because the operator put them there, and says so once in the
 //! Receive Location's configuration. This identifier is built from that
 //! sentence and presents it for every Stream that arrives on the Location,
-//! under [`xcore::mechanism::endpoint`].
+//! under [`mechanism`].
 //!
 //! The claim is **inferred**, never passed: nobody presented anything, and
 //! the record says so. It is presented however the Stream arrived — pushed,
@@ -26,6 +26,21 @@
 
 use identify::{IdentifyError, Presented, StreamArrival, TransportIdentifier};
 use xcore::Mechanism;
+
+/// The mechanism this module implements, declared here.
+///
+/// The identity the Receive Location's configuration names for whatever
+/// arrives on it. Inferred, never passed.
+#[must_use]
+pub fn mechanism() -> Mechanism {
+    Mechanism::declare(
+        env!("CARGO_PKG_NAME"),
+        "endpoint",
+        xcore::IdentityClass::SharedSecret,
+        xcore::Layer::Transport,
+        xcore::Assurance::Identifies,
+    )
+}
 
 /// The evidence name the arrival's source URI rides under.
 pub const SOURCE: &str = "endpoint.source";
@@ -68,7 +83,7 @@ impl Endpoint {
 
 impl TransportIdentifier for Endpoint {
     fn mechanism(&self) -> Mechanism {
-        xcore::mechanism::endpoint()
+        crate::mechanism()
     }
 
     fn identify(&self, arrival: &StreamArrival<'_>) -> Result<Option<Presented>, IdentifyError> {
