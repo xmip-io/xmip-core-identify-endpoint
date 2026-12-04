@@ -3,7 +3,7 @@ name = "xmip-core-identify-endpoint"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-identify-endpoint"
+repository = "https://github.com/xmip-io/xmip-core-identify-endpoint"
 description = "Identify by endpoint: the identity the Receive Location's configuration names for whatever arrives on it; a transport-layer claim, inferred. A xmip-core-identify technology."
 publish.workspace = true
 
