@@ -83,7 +83,7 @@ impl Endpoint {
 
 impl TransportIdentifier for Endpoint {
     fn mechanism(&self) -> Mechanism {
-        crate::mechanism()
+        mechanism()
     }
 
     fn identify(&self, arrival: &StreamArrival<'_>) -> Result<Option<Presented>, IdentifyError> {
