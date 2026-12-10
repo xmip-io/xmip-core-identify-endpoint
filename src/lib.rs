@@ -83,7 +83,7 @@ impl Endpoint {
 
 impl TransportIdentifier for Endpoint {
     fn mechanism(&self) -> Mechanism {
-        crate::mechanism()
+        mechanism()
     }
 
     fn identify(&self, arrival: &StreamArrival<'_>) -> Result<Option<Presented>, IdentifyError> {
@@ -102,14 +102,17 @@ mod tests {
     use xcore::{Arriving, Established, Layer};
 
     fn party() -> Endpoint {
-        Endpoint::named("party-x").expect("an identity")
+        Endpoint::named("party-x").expect("the configuration should name an identity")
     }
 
     #[test]
     fn what_arrives_on_the_location_is_from_whom_the_configuration_says() {
         let arrival = StreamArrival::new(Arriving::Detected, "file:///in/party-x", &[]);
 
-        let claim = party().identify(&arrival).expect("read").expect("a claim");
+        let claim = party()
+            .identify(&arrival)
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.mechanism.name(), "endpoint");
         assert_eq!(claim.value, "party-x");
@@ -127,7 +130,10 @@ mod tests {
         for arriving in [Arriving::Pushed, Arriving::Detected, Arriving::Scheduled] {
             let arrival = StreamArrival::new(arriving, "sftp://party/out", &[]);
 
-            let claim = party().identify(&arrival).expect("read").expect("a claim");
+            let claim = party()
+                .identify(&arrival)
+                .expect("the arrival should be read")
+                .expect("the arrival should carry a claim");
 
             assert_eq!(claim.established, Established::Inferred);
             assert!(
@@ -146,7 +152,10 @@ mod tests {
         ];
         let arrival = StreamArrival::new(Arriving::Pushed, "https://xmip/in", &facts);
 
-        let claim = party().identify(&arrival).expect("read").expect("a claim");
+        let claim = party()
+            .identify(&arrival)
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.value, "party-x");
         assert!(claim.evidence.iter().all(|(_, value)| value != "mallory"));
@@ -154,7 +163,8 @@ mod tests {
 
     #[test]
     fn a_configuration_naming_nobody_is_refused_when_the_identifier_is_built() {
-        let failure = Endpoint::named("  ").expect_err("nobody");
+        let failure =
+            Endpoint::named("  ").expect_err("a configuration naming nobody should be refused");
 
         assert_eq!(
             failure.to_string(),
@@ -165,9 +175,13 @@ mod tests {
     #[test]
     fn the_configured_identity_is_trimmed_and_attaches_no_proof() {
         let arrival = StreamArrival::new(Arriving::Detected, "file:///in/x", &[]);
-        let endpoint = Endpoint::named(" party-x ").expect("an identity");
+        let endpoint =
+            Endpoint::named(" party-x ").expect("the configuration should name an identity");
 
-        let claim = endpoint.identify(&arrival).expect("read").expect("a claim");
+        let claim = endpoint
+            .identify(&arrival)
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(endpoint.identity(), "party-x");
         assert!(!claim.mechanism.authenticates());
